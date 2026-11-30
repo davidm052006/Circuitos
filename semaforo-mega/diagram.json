@@ -63,6 +63,16 @@
       "attrs": {
         "value": "220"
       }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "boton",
+      "top": 340,
+      "left": 510,
+      "attrs": {
+        "color": "blue",
+        "label": "ACELERAR"
+      }
     }
   ],
   "connections": [
@@ -116,6 +126,18 @@
     ],
     [
       "ledVerde:C",
+      "mega:GND.1",
+      "black",
+      []
+    ],
+    [
+      "mega:2",
+      "boton:1.l",
+      "blue",
+      []
+    ],
+    [
+      "boton:2.l",
       "mega:GND.1",
       "black",
       []
