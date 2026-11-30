@@ -1,26 +1,29 @@
-// Semaforo para Arduino Mega 2560
-// Rojo D8, amarillo D9, verde D10 (220 ohmios en cada LED).
-const int rojo = 8;
-const int amarillo = 9;
-const int verde = 10;
-void luces(bool r, bool a, bool v) {
-  digitalWrite(rojo, r ? HIGH : LOW);
-  digitalWrite(amarillo, a ? HIGH : LOW);
-  digitalWrite(verde, v ? HIGH : LOW);
+// Semaforo Arduino Mega 2560. Pulsador D2 a GND.
+const byte leds[] = {8, 9, 10, 9};
+const unsigned long normal[] = {5000, 2000, 5000, 2000};
+const unsigned long rapido[] = {1000, 500, 1000, 500};
+const byte BOTON = 2;
+byte fase = 0;
+unsigned long inicio, cambioBoton;
+bool lectura = HIGH, estable = HIGH;
+void mostrar() {
+  for (byte p = 8; p <= 10; p++) digitalWrite(p, p == leds[fase] ? HIGH : LOW);
 }
 void setup() {
-  pinMode(rojo, OUTPUT);
-  pinMode(amarillo, OUTPUT);
-  pinMode(verde, OUTPUT);
-  luces(LOW, LOW, LOW);
+  for (byte p = 8; p <= 10; p++) pinMode(p, OUTPUT);
+  pinMode(BOTON, INPUT_PULLUP);
+  inicio = cambioBoton = millis();
+  mostrar();
 }
 void loop() {
-  luces(HIGH, LOW, LOW);  // ROJO
-  delay(5000);
-  luces(LOW, HIGH, LOW);  // AMARILLO
-  delay(2500);
-  luces(LOW, LOW, HIGH);  // VERDE
-  delay(5000);
-  luces(LOW, HIGH, LOW);  // AMARILLO
-  delay(2500);
+  unsigned long ahora = millis();
+  bool nueva = digitalRead(BOTON);
+  if (nueva != lectura) { lectura = nueva; cambioBoton = ahora; }
+  if (ahora - cambioBoton >= 30) estable = lectura;
+  unsigned long duracion = estable == LOW ? rapido[fase] : normal[fase];
+  if (ahora - inicio >= duracion) {
+    fase = (fase + 1) % 4;
+    inicio = ahora;
+    mostrar();
+  }
 }
